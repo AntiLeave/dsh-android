@@ -264,6 +264,20 @@ bash install-noroot.sh -uninstall  # 清理插件/compat/启动脚本；不卸�
 -KeepDeployBundle        保留临时部署目录，便于排查
 ```
 
+## 升级 dsh
+
+仓库固定版本在 `deploy/setup-termux.sh` 的 `DSH_VERSION`。已有安装再次运行安装脚本时会因 `~/.dsh-setup.done` 跳过 setup；升级前先删除该标记，再重新运行安装脚本，让 dsh 与该版本对应的 koffi、node-pty、sharp 一起重建。
+
+```bash
+# root 模式
+su -c 'rm -f /data/data/com.termux/files/home/.dsh-setup.done'
+su -c 'sh /data/local/tmp/dsh-android/install.sh'
+
+# no-root 模式
+rm -f ~/.dsh-setup.done
+bash install-noroot.sh
+```
+
 ## 安装 dsh npm 插件
 
 不是直接在 profile 目录里执行 `npm install`；要让 dsh 把插件写入对应 profile，需在 Termux 中执行。先确保有 `pnpm`：
@@ -493,8 +507,8 @@ Bridge 默认只监听 `127.0.0.1:17654`：
 
 `deploy/setup-termux.sh` 会：
 
-- 安装 `nodejs-lts`、cmake、clang、make、python
-- 安装 `@deepseek-ai/dsh@0.2.1-rc.2`
+- 安装 `nodejs-lts`、`libicu`、cmake、clang、make、python
+- 安装 `@deepseek-ai/dsh@0.2.2-rc.5`
 - 给 koffi 打 Android `statx` 补丁并编译
 - 用 node-gyp 编译 node-pty
 - 安装 `@img/sharp-wasm32` 和 `@emnapi/runtime`
@@ -615,7 +629,7 @@ $PREFIX/lib/node_modules/@deepseek-ai/dsh/node_modules/@img/sharp-wasm32
 
 **`glob` / `grep` 不可用 / 缺少 `@vscode/ripgrep-android-arm64`**
 
-安装脚本现在会安装 Termux `ripgrep` 并生成 `@vscode/ripgrep-android-arm64` 平台包。升级 dsh 后重新执行安装脚本或 `bash scripts/ensure-ripgrep.sh`，然后重启 dsh（旧进程会缓存失败路径）。
+安装脚本现在会安装 Termux `ripgrep` 并生成 `@vscode/ripgrep-android-arm64` 平台包。升级 dsh 后按“升级 dsh”步骤重跑安装脚本或执行 `bash scripts/ensure-ripgrep.sh`，然后重启 dsh（旧进程会缓存失败路径）。
 
 **`android_apps` 只有一个应用**
 
@@ -674,7 +688,7 @@ dsh 重启或插件重载会轮换 token。查看：
 - `android_apps` 的速度取决于应用数量，200+ 应用时约需数秒
 - 截图对 `FLAG_SECURE` 窗口无效
 - `read_image` / 截图进入模型需要模型支持图片输入
-- dsh 版本固定在 `0.2.1-rc.2`，Node 24；升级 dsh 可能需要重新适配 koffi/node-pty/sharp
+- dsh 版本固定在 `0.2.2-rc.5`，Node 24；升级 dsh 可能需要重新适配 koffi/node-pty/sharp
 - Android/Termux 的 `workspace-write` 下 `bash` 不可用：dsh 没有 Android 平台沙箱后端，且 Android 内核通常缺少 bwrap/Landlock 所需支持；使用 `android_shell` 或切换 `danger-full-access`
 - 无 root 模式不提供 root shell；`android_shell` 走 Shizuku，`launch` / `open_url` 依赖 Bridge/Shizuku
 - root 模式 `android_shell` 会把 `su` 的 stdin/stdout/stderr 重定向到临时文件；手动执行 `su -c "am ..."` 若遇到 `Failed transaction` 或 avc denial，也需要加 `</dev/null >/dev/null 2>&1`

@@ -11,7 +11,7 @@
 set -euo pipefail
 
 HOST_URL="${1:-http://127.0.0.1:18080}"
-DSH_VERSION="${DSH_VERSION:-0.2.1-rc.2}"
+DSH_VERSION="${DSH_VERSION:-0.2.2-rc.5}"
 LOG="$HOME/dsh-setup.log"
 MARKER="$HOME/.dsh-setup.done"
 FAIL_MARKER="$HOME/.dsh-setup.failed"
@@ -34,7 +34,7 @@ echo "[setup] host=$HOST_URL"
 # 1. Node and build tools
 
 pkg update -y
-pkg install -y nodejs-lts cmake clang make python pkg-config curl tar ripgrep
+pkg install -y nodejs-lts libicu cmake clang make python pkg-config curl tar ripgrep
 
 node -v
 npm -v
